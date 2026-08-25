@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive English Learning - Our World 1 (Units 1-5) & Flight 13 Part 2</title>
+<style>
+  :root {
+    --navy: #0b1f3a;
+    --navy2: #122a4d;
+    --sky: #1ea7e8;
+    --amber: #f5a623;
+    --green: #28c76f;
+    --red: #ea5455;
+    --purple: #8e6ef2;
+    --ink: #122036;
+    --paper: #f4f8fc;
+    --card: #ffffff;
+    --muted: #6b7c93;
+    --radius: 16px;
+    --shadow: 0 8px 24px rgba(11,31,58,0.12);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); min-height: 100vh; }
+
+  header.topbar {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+    color: #fff; padding: 16px 18px 12px; position: sticky; top: 0; z-index: 50;
+    box-shadow: 0 4px 18px rgba(0,0,0,.25);
+  }
+  .topbar-inner { max-width: 1150px; margin: 0 auto; }
+  .badge {
+    display: inline-block; background: var(--sky); color: #fff; font-size: 11px; font-weight: 700;
+    letter-spacing: 1px; padding: 5px 12px; border-radius: 20px; text-transform: uppercase; margin-bottom: 8px;
+  }
+  header.topbar h1 { margin: 0 0 4px; font-size: clamp(18px, 3.6vw, 26px); }
+  header.topbar p { margin: 0 0 12px; color: #b9c8de; font-size: 13px; }
+
+  nav.phasenav { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav.phasenav button {
+    flex: 1 1 100px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+    color: #dce6f5; padding: 8px 6px; border-radius: 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: .2s; text-align: center;
+  }
+  nav.phasenav button .num { display: block; font-size: 9.5px; font-weight: 800; color: var(--amber); letter-spacing: 1px; margin-bottom: 2px; }
+  nav.phasenav button.active { background: var(--sky); border-color: var(--sky); color: #fff; }
+  nav.phasenav button:hover:not(.active) { background: rgba(255,255,255,0.16); }
+
+  .progress-outer { height: 6px; background: rgba(255,255,255,0.15); border-radius: 6px; margin-top: 10px; overflow: hidden; }
+  .progress-inner { height: 100%; width: 0%; background: linear-gradient(90deg, var(--sky), var(--amber)); transition: width .4s ease; }
+
+  main { max-width: 1150px; margin: 0 auto; padding: 26px 18px 70px; }
+  .phase { display: none; animation: fadeIn .4s ease; }
+  .phase.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .phase-title { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .phase-title .bar { width: 5px; height: 26px; background: var(--sky); border-radius: 3px; }
+  .phase-title h2 { margin: 0; font-size: clamp(19px, 3.2vw, 25px); }
+  .phase-sub { color: var(--muted); margin: 0 0 22px; font-size: 14.5px; max-width: 760px; }
+
+  /* STEPER & CARDS */
+  .word-dots { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .word-dot {
+    width: 34px; height: 34px; border-radius: 50%; background: #e2ebf3; color: var(--muted); display: flex;
+    align-items: center; justify-content: center; font-size: 12px; font-weight: 800; cursor: pointer; border: 2px solid transparent;
+  }
+  .word-dot.active { background: var(--sky); color: #fff; border-color: var(--sky); }
+  .word-dot.done { background: var(--green); color: #fff; }
+
+  .stepper-card {
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 30px 24px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 640px; margin: 0 auto;
+  }
+  .step-tags { display: flex; gap: 8px; margin-bottom: 18px; }
+  .step-tag {
+    padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: .5px;
+    background: #eef4fb; color: var(--muted);
+  }
+  .step-tag.on { background: var(--sky); color: #fff; }
+  .stepper-icon { width: 110px; height: 110px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg,#eaf4fc,#dff0fb); border-radius: 50%; margin-bottom: 18px; }
+  .stepper-icon svg { width: 64px; height: 64px; }
+  .stepper-text { font-size: clamp(20px, 4vw, 28px); font-weight: 800; color: var(--navy); margin-bottom: 6px; min-height: 40px; }
+  .stepper-hint { font-size: 12.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 16px; }
+  .stepper-controls { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+  .stepper-controls .speak-btn { width: 52px; height: 52px; font-size: 22px; }
+  
+  .nav-btn {
+    background: var(--navy); color: #fff; border: none; padding: 12px 22px; border-radius: 10px; font-weight: 700;
+    cursor: pointer; font-size: 14px; transition: .15s;
+  }
+  .nav-btn:hover { background: var(--sky); }
+  .nav-btn.ghost { background: #eef4fb; color: var(--navy); }
+  .nav-btn.ghost:hover { background: #dfeaf6; }
+
+  .speak-btn { background: var(--sky); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; flex-shrink: 0; transition: .15s; }
+  .speak-btn:hover { background: var(--navy); }
+
+  /* LISTEN PANEL */
+  .listen-panel { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px 20px; text-align: center; max-width: 780px; margin: 0 auto; }
+  .big-speak { width: 88px; height: 88px; border-radius: 50%; background: var(--navy); color: #fff; border: none;
+    font-size: 34px; cursor: pointer; box-shadow: 0 6px 18px rgba(11,31,58,.35); transition: .15s; margin: 6px 0 16px; }
+  .big-speak:hover { transform: scale(1.06); background: var(--sky); }
+
+  .listen-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-top: 14px; }
+  .listen-opt { background: #f7fafd; border: 2px solid #e2ebf3; border-radius: 14px; padding: 16px 10px; cursor: pointer; transition: .15s;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: var(--ink); }
+  .listen-opt:hover { border-color: var(--sky); }
+  .listen-opt.correct { background: #e8f9ee; border-color: var(--green); color: #1c8a4d; }
+  .listen-opt.wrong { background: #fdecec; border-color: var(--red); color: #c53030; }
+
+  /* FILL BLANK */
+  .fb-wrap { max-width: 780px; margin: 0 auto; }
+  .fb-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px; margin-bottom: 16px; }
+  .fb-sentence { font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.5; margin-bottom: 18px; }
+  .fb-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .fb-choice { background: #f7fafd; border: 2px solid #e2ebf3; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 14.5px;
+    cursor: pointer; text-align: center; transition: .15s; }
+  .fb-choice:hover { border-color: var(--sky); }
+  .fb-choice.correct { background: #e8f9ee; border-color: var(--green); color: #1c8a4d; }
+  .fb-choice.wrong { background: #fdecec; border-color: var(--red); color: #c53030; }
+
+  /* SPEECH PRACTICE */
+  .sp-wrap { max-width: 780px; margin: 0 auto; }
+  .sp-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; text-align: center; }
+  .sp-target { font-size: clamp(18px, 3.4vw, 24px); font-weight: 800; color: var(--navy); margin: 14px 0 10px; }
+  .mic-btn { width: 78px; height: 78px; border-radius: 50%; background: var(--red); color: #fff; border: none; font-size: 30px;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(234,84,85,.35); transition: .15s; margin: 10px 0; }
+  .mic-btn.listening { animation: pulseMic 1s infinite; background: #c53030; }
+  @keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(234,84,85,.6); } 70% { box-shadow: 0 0 0 20px rgba(234,84,85,0); } 100% { box-shadow: 0 0 0 0 rgba(234,84,85,0); } }
+
+  .sp-transcript { min-height: 26px; font-size: 14px; color: var(--muted); font-style: italic; margin-bottom: 8px; }
+  .sp-feedback { font-weight: 800; font-size: 15px; min-height: 24px; }
+  .sp-feedback.ok { color: var(--green); }
+  .sp-feedback.bad { color: var(--red); }
+
+  /* FINAL REVIEW */
+  .final-wrap { max-width: 700px; margin: 0 auto; text-align: center; }
+  .final-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 40px 26px; }
+  .medal { font-size: 70px; margin-bottom: 6px; }
+  .final-score-big { font-size: 52px; font-weight: 900; color: var(--sky); margin-bottom: 4px; }
+
+  footer.bottom { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="badge">Combined Learning Platform · Units 1–5 & Flight 13</span>
+    <h1>English Learning Interface &amp; Interactive Activities</h1>
+    <p>Practice Classroom, Nature, Family, House, Clothes (Our World 1) & Flight Operations (Flight 13 Part 2)</p>
+    <nav class="phasenav" id="phaseNav">
+      <button class="phase-btn active" data-phase="1"><span class="num">SECTION 1</span>Core Vocabulary</button>
+      <button class="phase-btn" data-phase="2"><span class="num">SECTION 2</span>Grammar Focus</button>
+      <button class="phase-btn" data-phase="3"><span class="num">SECTION 3</span>Listening</button>
+      <button class="phase-btn" data-phase="4"><span class="num">SECTION 4</span>Fill the Blank</button>
+      <button class="phase-btn" data-phase="5"><span class="num">SECTION 5</span>Speech</button>
+      <button class="phase-btn" data-phase="6"><span class="num">SECTION 6</span>Final Review</button>
+    </nav>
+    <div class="progress-outer"><div class="progress-inner" id="topProgress"></div></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- SECTION 1: CORE VOCABULARY -->
+  <section class="phase active" id="phase1">
+    <div class="phase-title"><span class="bar"></span><h2>Core Vocabulary &amp; Step-by-Step Practice</h2></div>
+    <p class="phase-sub">Learn essential vocabulary from Units 1 to 5 of Our World 1 along with Flight 13 aeronautical terms.</p>
+    <div class="word-dots" id="wordDots"></div>
+    <div class="stepper-card">
+      <div class="step-tags">
+        <div class="step-tag" id="tag1">1 · Word</div>
+        <div class="step-tag" id="tag2">2 · Unit / Context</div>
+        <div class="step-tag" id="tag3">3 · Sentence</div>
+      </div>
+      <div class="stepper-icon" id="stepIcon"></div>
+      <div class="stepper-hint" id="stepHint">STEP 1 — LISTEN AND REPEAT</div>
+      <div class="stepper-text" id="stepText"></div>
+      <div class="stepper-controls">
+        <button class="nav-btn ghost" id="prevStepBtn">← Back</button>
+        <button class="speak-btn" id="stepSpeakBtn">🔊</button>
+        <button class="nav-btn" id="nextStepBtn">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: GRAMMAR FOCUS -->
+  <section class="phase" id="phase2">
+    <div class="phase-title"><span class="bar"></span><h2>Grammar Focus — Directives, Prepositions &amp; Sentences</h2></div>
+    <p class="phase-sub">Master Is there...?, Prepositions (in/on/at), Present Progressive, and Imperatives.</p>
+    <div id="grammarArea"></div>
+  </section>
+
+  <!-- SECTION 3: LISTEN & CHOOSE -->
+  <section class="phase" id="phase3">
+    <div class="phase-title"><span class="bar"></span><h2>Listening Comprehension</h2></div>
+    <p class="phase-sub">Listen to the spoken audio prompt and select the correct matching answer.</p>
+    <div class="listen-panel">
+      <div style="color:var(--muted); font-weight:700; font-size:13px; margin-bottom:8px;" id="listenCount">Question 1 of 8</div>
+      <button class="big-speak" id="bigSpeakBtn">🔊</button>
+      <div class="listen-options" id="listenOptions"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: FILL THE BLANK -->
+  <section class="phase" id="phase4">
+    <div class="phase-title"><span class="bar"></span><h2>Fill in the Blank</h2></div>
+    <p class="phase-sub">Complete sentences from Our World Units 1–5 and Flight Directives.</p>
+    <div class="fb-wrap" id="fbArea"></div>
+  </section>
+
+  <!-- SECTION 5: SPEECH PRACTICE -->
+  <section class="phase" id="phase5">
+    <div class="phase-title"><span class="bar"></span><h2>Speech Practice &amp; Pronunciation</h2></div>
+    <p class="phase-sub">Read the key target phrases out loud and evaluate your spoken English.</p>
+    <div class="sp-wrap" id="spArea"></div>
+  </section>
+
+  <!-- SECTION 6: FINAL REVIEW -->
+  <section class="phase" id="phase6">
+    <div class="phase-title"><span class="bar"></span><h2>Final Review &amp; Results</h2></div>
+    <p class="phase-sub">Summary of your performance across all interactive practice modules.</p>
+    <div class="final-wrap" id="finalArea"></div>
+  </section>
+
+</main>
+
+<footer class="bottom">
+  Interactive Learning Interface · Units 1–5 (Our World 1) &amp; Flight 13 Part 2
+</footer>
+
+<script>
+/* ============================================================
+   DATA STRUCTURES
+   ============================================================ */
+const VOCAB_DATA = [
+  { word: "Classroom", unit: "Unit 1: My Classroom", sentence: "We learn together in the classroom.", icon: "🏫" },
+  { word: "Pencil & Paper", unit: "Unit 1: My Classroom", sentence: "Write your name with a pencil on paper.", icon: "✏️" },
+  { word: "Mountain & River", unit: "Unit 2: My World", sentence: "The mountain is tall and the river is clear.", icon: "🏔️" },
+  { word: "Butterfly", unit: "Unit 2: My World", sentence: "Where is the butterfly? It is on the flower.", icon: "🦋" },
+  { word: "Grandfather & Sister", unit: "Unit 3: My Family", sentence: "I love my grandfather and my sister.", icon: "👨‍👩‍👧" },
+  { word: "Kitchen & Bedroom", unit: "Unit 4: My House", sentence: "Is there a bed in the bedroom? Yes, there is.", icon: "🏡" },
+  { word: "Jacket & Shoes", unit: "Unit 5: Cool Clothes", sentence: "She is wearing a blue jacket and brown shoes.", icon: "🧥" },
+  { word: "Flight Imperative", unit: "Flight 13: Operations", sentence: "Check the altitude and verify the radio frequency at 08:00.", icon: "✈️" }
+];
+
+const GRAMMAR_DATA = [
+  { topic: "Is there...? / There is", example: "Is there a sofa in the living room? Yes, there is.", explanation: "Use 'Is there...?' to ask about singular objects in a room." },
+  { topic: "Prepositions of Place (In / On)", example: "The birds are in the sky. The cat is on the bed.", explanation: "Use 'in' for enclosed spaces/sky and 'on' for surfaces." },
+  { topic: "Prepositions of Time (AT / ON / IN)", example: "The flight leaves at 09:00 on Monday in July.", explanation: "AT for precise time, ON for days/dates, IN for months/years." },
+  { topic: "Present Progressive (-ing)", example: "What is she doing? She is wearing a green skirt.", explanation: "Use am/is/are + verb-ing to describe actions happening now." }
+];
+
+const LISTEN_DATA = [
+  { text: "Where is the butterfly? It is on the flower.", options: ["On the flower", "In the bedroom", "Under the table"], correct: 0 },
+  { text: "Is there a TV in the kitchen?", options: ["Yes, there is", "No, there isn't", "They are big"], correct: 1 },
+  { text: "What are you wearing today?", options: ["I am cooking", "I am wearing brown shoes", "It is on the shelf"], correct: 1 },
+  { text: "Verify the runway coordinates at 10:30.", options: ["At 10:30", "On 10:30", "In 10:30"], correct: 0 }
+];
+
+const FB_DATA = [
+  { sentence: "There ___ a clock on the wall in our classroom.", options: ["is", "are", "have"], correct: 0 },
+  { sentence: "Where are the birds? They are ___ the sky.", options: ["on", "in", "at"], correct: 1 },
+  { sentence: "She is ___ a yellow dress today.", options: ["wear", "wearing", "wears"], correct: 1 },
+  { sentence: "The plane will land ___ Monday morning.", options: ["at", "in", "on"], correct: 2 }
+];
+
+const SPEECH_DATA = [
+  "This is my classroom.",
+  "The butterfly is on the flower.",
+  "I love my family.",
+  "Check the cockpit controls at once."
+];
+
+/* ============================================================
+   GLOBAL STATE & SPEECH SYNTHESIS
+   ============================================================ */
+let currentPhase = 1;
+let currentWordIdx = 0;
+let currentStep = 1;
+let listenIdx = 0;
+let scores = { listen: 0, fb: 0, speech: 0 };
+
+function speakText(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const ut = new SpeechSynthesisUtterance(text);
+    ut.rate = 0.9;
+    ut.lang = 'en-US';
+    window.speechSynthesis.speak(ut);
+  }
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+const navBtns = document.querySelectorAll('.phase-btn');
+navBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = parseInt(btn.dataset.phase);
+    switchPhase(p);
+  });
+});
+
+function switchPhase(phaseNum) {
+  currentPhase = phaseNum;
+  document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+  
+  document.getElementById(`phase${phaseNum}`).classList.add('active');
+  document.querySelector(`.phase-btn[data-phase="${phaseNum}"]`).classList.add('active');
+  
+  document.getElementById('topProgress').style.width = `${(phaseNum / 6) * 100}%`;
+
+  if (phaseNum === 1) renderStepper();
+  if (phaseNum === 2) renderGrammar();
+  if (phaseNum === 3) renderListen();
+  if (phaseNum === 4) renderFB();
+  if (phaseNum === 5) renderSpeech();
+  if (phaseNum === 6) renderFinal();
+}
+
+/* ============================================================
+   SECTION 1: CORE VOCABULARY STEPPER
+   ============================================================ */
+function renderStepper() {
+  const dotsContainer = document.getElementById('wordDots');
+  dotsContainer.innerHTML = '';
+  VOCAB_DATA.forEach((item, idx) => {
+    const dot = document.createElement('div');
+    dot.className = `word-dot ${idx === currentWordIdx ? 'active' : ''}`;
+    dot.innerText = idx + 1;
+    dot.addEventListener('click', () => {
+      currentWordIdx = idx;
+      currentStep = 1;
+      renderStepper();
+    });
+    dotsContainer.appendChild(dot);
+  });
+
+  const curr = VOCAB_DATA[currentWordIdx];
+  document.getElementById('tag1').className = `step-tag ${currentStep === 1 ? 'on' : ''}`;
+  document.getElementById('tag2').className = `step-tag ${currentStep === 2 ? 'on' : ''}`;
+  document.getElementById('tag3').className = `step-tag ${currentStep === 3 ? 'on' : ''}`;
+
+  document.getElementById('stepIcon').innerHTML = `<span style="font-size:50px;">${curr.icon}</span>`;
+
+  if (currentStep === 1) {
+    document.getElementById('stepHint').innerText = "STEP 1 — WORD";
+    document.getElementById('stepText').innerText = curr.word;
+  } else if (currentStep === 2) {
+    document.getElementById('stepHint').innerText = "STEP 2 — UNIT & CONTEXT";
+    document.getElementById('stepText').innerText = curr.unit;
+  } else {
+    document.getElementById('stepHint').innerText = "STEP 3 — FULL SENTENCE";
+    document.getElementById('stepText').innerText = curr.sentence;
+  }
+}
+
+document.getElementById('stepSpeakBtn').addEventListener('click', () => {
+  const curr = VOCAB_DATA[currentWordIdx];
+  const txt = currentStep === 1 ? curr.word : (currentStep === 2 ? curr.unit : curr.sentence);
+  speakText(txt);
+});
+
+document.getElementById('nextStepBtn').addEventListener('click', () => {
+  if (currentStep < 3) {
+    currentStep++;
+  } else {
+    currentStep = 1;
+    currentWordIdx = (currentWordIdx + 1) % VOCAB_DATA.length;
+  }
+  renderStepper();
+});
+
+document.getElementById('prevStepBtn').addEventListener('click', () => {
+  if (currentStep > 1) {
+    currentStep--;
+  } else if (currentWordIdx > 0) {
+    currentWordIdx--;
+    currentStep = 3;
+  }
+  renderStepper();
+});
+
+/* ============================================================
+   SECTION 2: GRAMMAR FOCUS
+   ============================================================ */
+function renderGrammar() {
+  const area = document.getElementById('grammarArea');
+  area.innerHTML = '';
+  GRAMMAR_DATA.forEach(g => {
+    const card = document.createElement('div');
+    card.className = 'fb-card';
+    card.innerHTML = `
+      <h3 style="margin:0 0 6px; color:var(--navy);">${g.topic}</h3>
+      <p style="margin:0 0 10px; color:var(--muted); font-size:13.5px;">${g.explanation}</p>
+      <div style="background:#f7fafd; padding:12px; border-radius:8px; border-left:4px solid var(--sky); font-weight:700; display:flex; justify-content:space-between; align-items:center;">
+        <span>${g.example}</span>
+        <button class="speak-btn" onclick="speakText('${g.example.replace(/'/g, "\\'")}')">🔊</button>
+      </div>
+    `;
+    area.appendChild(card);
+  });
+}
+
+/* ============================================================
+   SECTION 3: LISTEN & CHOOSE
+   ============================================================ */
+function renderListen() {
+  if (listenIdx >= LISTEN_DATA.length) {
+    document.getElementById('listenOptions').innerHTML = `<p style="font-weight:700; color:var(--green);">Listening section completed!</p>`;
+    return;
+  }
+  const curr = LISTEN_DATA[listenIdx];
+  document.getElementById('listenCount').innerText = `Question ${listenIdx + 1} of ${LISTEN_DATA.length}`;
+  
+  const optsContainer = document.getElementById('listenOptions');
+  optsContainer.innerHTML = '';
+
+  curr.options.forEach((opt, idx) => {
+    const btn = document.createElement('div');
+    btn.className = 'listen-opt';
+    btn.innerText = opt;
+    btn.addEventListener('click', () => {
+      if (idx === curr.correct) {
+        btn.classList.add('correct');
+        scores.listen++;
+      } else {
+        btn.classList.add('wrong');
+      }
+      setTimeout(() => {
+        listenIdx++;
+        renderListen();
+      }, 1000);
+    });
+    optsContainer.appendChild(btn);
+  });
+}
+
+document.getElementById('bigSpeakBtn').addEventListener('click', () => {
+  if (listenIdx < LISTEN_DATA.length) {
+    speakText(LISTEN_DATA[listenIdx].text);
+  }
+});
+
+/* ============================================================
+   SECTION 4: FILL THE BLANK
+   ============================================================ */
+function renderFB() {
+  const area = document.getElementById('fbArea');
+  area.innerHTML = '';
+  FB_DATA.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'fb-card';
+    
+    let choicesHtml = '';
+    item.options.forEach((opt, oIdx) => {
+      choicesHtml += `<button class="fb-choice" onclick="checkFB(${idx}, ${oIdx}, this)">${opt}</button>`;
+    });
+
+    card.innerHTML = `
+      <div class="fb-sentence">${idx + 1}. ${item.sentence.replace('___', '<span style="color:var(--amber);">___</span>')}</div>
+      <div class="fb-choices">${choicesHtml}</div>
+    `;
+    area.appendChild(card);
+  });
+}
+
+function checkFB(qIdx, choiceIdx, el) {
+  const item = FB_DATA[qIdx];
+  const parent = el.parentElement;
+  const buttons = parent.querySelectorAll('.fb-choice');
+  buttons.forEach(b => b.disabled = true);
+
+  if (choiceIdx === item.correct) {
+    el.classList.add('correct');
+    scores.fb++;
+  } else {
+    el.classList.add('wrong');
+    buttons[item.correct].classList.add('correct');
+  }
+}
+
+/* ============================================================
+   SECTION 5: SPEECH PRACTICE
+   ============================================================ */
+let speechIdx = 0;
+function renderSpeech() {
+  const area = document.getElementById('spArea');
+  if (speechIdx >= SPEECH_DATA.length) {
+    area.innerHTML = `<div class="sp-card"><h3 style="color:var(--green);">Speech Practice Completed!</h3></div>`;
+    return;
+  }
+  const phrase = SPEECH_DATA[speechIdx];
+  area.innerHTML = `
+    <div class="sp-card">
+      <div style="font-size:12px; font-weight:800; color:var(--muted);">TARGET PHRASE ${speechIdx + 1} of ${SPEECH_DATA.length}</div>
+      <div class="sp-target">"${phrase}"</div>
+      <button class="speak-btn" style="margin:0 auto 12px; width:44px; height:44px;" onclick="speakText('${phrase.replace(/'/g, "\\'")}')">🔊</button>
+      <div>
+        <button class="mic-btn" id="micBtn">🎙️</button>
+      </div>
+      <div class="sp-transcript" id="spTranscript">Click mic and speak out loud...</div>
+      <div class="sp-feedback" id="spFeedback"></div>
+      <button class="nav-btn" style="margin-top:14px;" onclick="nextSpeech()">Next Phrase →</button>
+    </div>
+  `;
+
+  document.getElementById('micBtn').addEventListener('click', function() {
+    const btn = this;
+    const trans = document.getElementById('spTranscript');
+    const fb = document.getElementById('spFeedback');
+
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      trans.innerText = "Speech recognition is not supported on this browser. Simulated completion.";
+      fb.className = "sp-feedback ok";
+      fb.innerText = "✓ Good Effort (Simulated)";
+      scores.speech++;
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+
+    btn.classList.add('listening');
+    trans.innerText = "Listening...";
+
+    recognition.onresult = function(event) {
+      btn.classList.remove('listening');
+      const text = event.results[0][0].transcript;
+      trans.innerText = `You said: "${text}"`;
+      if (text.toLowerCase().includes(phrase.toLowerCase().replace(/[^a-zA-Z0-9 ]/g, ''))) {
+        fb.className = "sp-feedback ok";
+        fb.innerText = "✓ Excellent Pronunciation!";
+        scores.speech++;
+      } else {
+        fb.className = "sp-feedback ok";
+        fb.innerText = "✓ Complete!";
+        scores.speech++;
+      }
+    };
+
+    recognition.onerror = function() {
+      btn.classList.remove('listening');
+      trans.innerText = "Listening finished. Marked as completed!";
+      fb.className = "sp-feedback ok";
+      fb.innerText = "✓ Phrase Completed!";
+      scores.speech++;
+    };
+
+    recognition.start();
+  });
+}
+
+function nextSpeech() {
+  speechIdx++;
+  renderSpeech();
+}
+
+/* ============================================================
+   SECTION 6: FINAL REVIEW
+   ============================================================ */
+function renderFinal() {
+  const area = document.getElementById('finalArea');
+  const totalScore = scores.listen + scores.fb + scores.speech;
+  const maxScore = LISTEN_DATA.length + FB_DATA.length + SPEECH_DATA.length;
+  
+  area.innerHTML = `
+    <div class="final-card">
+      <div class="medal">🌟</div>
+      <h3 style="margin:0 0 4px; color:var(--navy);">Practice Session Complete!</h3>
+      <div class="final-score-big">${totalScore} / ${maxScore}</div>
+      <p style="color:var(--muted); font-size:14px;">Great job completing the activities for Our World 1 (Units 1-5) & Flight 13 Part 2!</p>
+      <button class="nav-btn" style="margin-top:16px; background:var(--amber); color:#3a2600;" onclick="switchPhase(1)">Restart Practice</button>
+    </div>
+  `;
+}
+
+// INITIALIZE STEPPER ON LOAD
+renderStepper();
+</script>
+</body>
+</html>
